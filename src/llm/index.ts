@@ -31,4 +31,9 @@ export {
   type CreateProviderOptions,
 } from "./provider.js";
 
-export { OpenRouterProvider, createOpenRouterProvider } from "./providers/index.js";
+export {
+  OpenRouterProvider,
+  createOpenRouterProvider,
+  OpenAIProvider,
+  createOpenAIProvider,
+} from "./providers/index.js";

@@ -25,6 +25,7 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "openai": "^7.67.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   },

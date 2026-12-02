@@ -10,6 +10,7 @@ import {
   listProviders,
   isProviderRegistered,
   OpenRouterProvider,
+  OpenAIProvider,
   type LlmProvider,
 } from "../llm/index.js";
 
@@ -105,16 +106,17 @@ describe("provider system", () => {
     it("lists registered providers", () => {
       const providers = listProviders();
       expect(providers).toContain("openrouter");
+      expect(providers).toContain("openai");
     });
   });
 
   describe("isProviderRegistered", () => {
     it("returns true for registered providers", () => {
       expect(isProviderRegistered("openrouter")).toBe(true);
+      expect(isProviderRegistered("openai")).toBe(true);
     });
 
     it("returns false for unregistered providers", () => {
-      expect(isProviderRegistered("openai")).toBe(false);
       expect(isProviderRegistered("anthropic")).toBe(false);
       expect(isProviderRegistered("ollama")).toBe(false);
     });
@@ -127,13 +129,34 @@ describe("provider system", () => {
       expect(provider).toBeInstanceOf(OpenRouterProvider);
     });
 
+    it("creates openai provider explicitly", () => {
+      const provider = createProvider({ provider: "openai", dryRun: true });
+      expect(provider.info.type).toBe("openai");
+      expect(provider).toBeInstanceOf(OpenAIProvider);
+    });
+
     it("auto-detects openrouter from model with slash", () => {
       const provider = createProvider({ model: "openai/gpt-4o", dryRun: true });
       expect(provider.info.type).toBe("openrouter");
     });
 
+    it("auto-detects openai from gpt- model", () => {
+      const provider = createProvider({ model: "gpt-4o", dryRun: true });
+      expect(provider.info.type).toBe("openai");
+    });
+
+    it("auto-detects openai from o1- model", () => {
+      const provider = createProvider({ model: "o1-preview", dryRun: true });
+      expect(provider.info.type).toBe("openai");
+    });
+
+    it("auto-detects openai from o3- model", () => {
+      const provider = createProvider({ model: "o3-mini", dryRun: true });
+      expect(provider.info.type).toBe("openai");
+    });
+
     it("throws for unregistered provider type", () => {
-      expect(() => createProvider({ provider: "openai" })).toThrow("Unknown provider type");
+      expect(() => createProvider({ provider: "anthropic" })).toThrow("Unknown provider type");
     });
   });
 
@@ -163,9 +186,62 @@ describe("provider system", () => {
     });
   });
 
+  describe("OpenAIProvider", () => {
+    it("has correct provider info", () => {
+      const provider = new OpenAIProvider({ dryRun: true });
+      expect(provider.info.type).toBe("openai");
+      expect(provider.info.name).toBe("OpenAI");
+      expect(provider.info.requiresApiKey).toBe(true);
+      expect(provider.info.baseUrl).toBe("https://api.openai.com/v1");
+    });
+
+    it("returns dry-run response when dryRun is true", async () => {
+      const provider = new OpenAIProvider({ dryRun: true, model: "gpt-4o" });
+      expect(provider.isDryRun).toBe(true);
+
+      const response = await provider.complete({
+        messages: [{ role: "user", content: "Hello" }],
+      });
+
+      expect(response.model).toContain("#dry-run");
+      expect(response.usage?.promptTokens).toBe(0);
+    });
+
+    it("defaults to gpt-4o-mini model", () => {
+      const provider = new OpenAIProvider({ dryRun: true });
+      expect(provider.modelId).toBe("gpt-4o-mini");
+    });
+
+    it("uses provided model", () => {
+      const provider = new OpenAIProvider({ model: "gpt-4-turbo", dryRun: true });
+      expect(provider.modelId).toBe("gpt-4-turbo");
+    });
+
+    it("enters dry-run mode when no API key", () => {
+      const originalKey = process.env.OPENAI_API_KEY;
+      delete process.env.OPENAI_API_KEY;
+
+      const provider = new OpenAIProvider({});
+      expect(provider.isDryRun).toBe(true);
+
+      process.env.OPENAI_API_KEY = originalKey;
+    });
+  });
+
   describe("LlmProvider interface", () => {
     it("OpenRouterProvider implements LlmProvider interface", () => {
       const provider: LlmProvider = new OpenRouterProvider({ dryRun: true });
+
+      expect(provider.info).toBeDefined();
+      expect(provider.info.type).toBeDefined();
+      expect(provider.info.name).toBeDefined();
+      expect(provider.modelId).toBeDefined();
+      expect(typeof provider.isDryRun).toBe("boolean");
+      expect(typeof provider.complete).toBe("function");
+    });
+
+    it("OpenAIProvider implements LlmProvider interface", () => {
+      const provider: LlmProvider = new OpenAIProvider({ dryRun: true });
 
       expect(provider.info).toBeDefined();
       expect(provider.info.type).toBeDefined();
