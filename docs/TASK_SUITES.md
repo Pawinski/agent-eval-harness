@@ -4,8 +4,8 @@ The task suites the harness scores against, and how to reproduce the archived on
 
 ## Published scores
 
-> **Published score:** 7/7 on suite 0.1.0 at `4100fbb`, model `nex-agi/nex-n2.5-pro` (paid), one live run, 4,721 prompt / 1,102 completion tokens.
-> Note: `nex-agi/nex-n2.5-pro:free` is no longer listed on OpenRouter (checked 2026-10-17).
+> **Current suite: 0.2.0.** Best published score: 47/48 by `nex-agi/nex-n2.5-pro` at harness commit `6d216f5`, 3 runs of 16 tasks ([results](../results/0.2.0/TABLE.md)).
+> Archived suite 0.1.0: `nex-agi/nex-n2.5-pro` (paid) passed 7/7 in one live run at `4100fbb`, using 4,721 prompt / 1,102 completion tokens. Note: `nex-agi/nex-n2.5-pro:free` is no longer listed on OpenRouter (checked 2026-10-17).
 
 **Suite 0.2.0** is now the default. Suite 0.1.0 source was retired from main; reproduce 0.1.0 at commit e61f639 (see below).
 
